@@ -17,6 +17,15 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
+  async rewrites() {
+    const backend = process.env.BACKEND_URL?.replace(/\/+$/, "");
+    if (!backend) return [];
+    return [
+      { source: "/api/:path*", destination: `${backend}/api/:path*` },
+      { source: "/mcp", destination: `${backend}/mcp` },
+      { source: "/mcp/:path*", destination: `${backend}/mcp/:path*` },
+    ];
+  },
 };
 
 export default nextConfig;

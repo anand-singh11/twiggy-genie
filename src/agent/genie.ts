@@ -123,7 +123,19 @@ async function runTurn(input: GenieTurnInput, writer: { write(c: GenieChunk): vo
     state = await loadState(db, input.userId, input.chatId);
     const lastText = lastUserText(input.messages);
     const parsed = parseUtterance(lastText, await getVocabulary(db));
+    const previousConstraints = state.constraints;
     state = applyParsed(state, parsed);
+    const constraintsChanged = (
+      parsed.budget !== undefined && parsed.budget !== previousConstraints.budget
+      || parsed.maxEta !== undefined && parsed.maxEta !== previousConstraints.maxEta
+      || parsed.diet !== undefined
+      || parsed.allergens.length > 0
+    );
+    if (constraintsChanged) {
+      state.pending = undefined;
+      state.suggestion = undefined;
+      await callMcp(handle.client, "remove_from_cart", { clear: true });
+    }
     state.turns += 1;
     const offered = state.suggestion; // an offer lives for exactly one reply
     state.suggestion = undefined;
