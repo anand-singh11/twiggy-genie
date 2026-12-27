@@ -195,6 +195,7 @@ export const RESTAURANT_ALIASES = {
   area: ["area", "locality", "neighbourhood", "neighborhood", "address", "address_line"],
   cuisines: ["cuisines", "cuisine", "cuisine_type", "cuisine_tags", "cuisine_category", "categories"],
   rating: ["rating", "avg_rating", "stars", "average_rating", "rating_avg"],
+  priceBand: ["price_band", "priceBand", "price_tier", "cost_band", "cost_tier"],
   description: ["description", "about", "bio", "tagline", "desc", "summary"],
   lat: ["lat", "latitude"],
   lng: ["lng", "lon", "long", "longitude"],
@@ -202,7 +203,7 @@ export const RESTAURANT_ALIASES = {
   isOpen: ["is_open", "open", "open_now", "currently_open", "open_status", "status", "is_available", "isOpenNow"],
   opens: ["opens_at", "open_time", "opening_time", "opens", "open_from", "start_time", "opening_hour"],
   closes: ["closes_at", "close_time", "closing_time", "closes", "open_to", "end_time", "closing_hour"],
-  hours: ["hours", "opening_hours", "timings", "timing", "operating_hours", "business_hours"],
+  hours: ["hours", "open_hours", "opening_hours", "timings", "timing", "operating_hours", "business_hours"],
   distance: ["distance_km", "distance", "dist_km", "distance_from_user", "distance_in_km"],
   prep: ["avg_prep_time", "prep_time", "average_prep_time", "kitchen_time", "avg_prep_minutes", "prep_time_min"],
 } as const;
@@ -214,7 +215,7 @@ export const DISH_ALIASES = {
   description: ["description", "desc", "about", "details", "summary"],
   category: ["category", "course", "section", "menu_category", "dish_category", "item_category", "meal_type"],
   price: ["price", "price_inr", "price_rupees", "cost", "mrp", "amount", "price_rs", "selling_price"],
-  veg: ["is_veg", "veg", "vegetarian", "is_vegetarian", "veg_nonveg", "veg_or_nonveg", "food_type", "dietary", "diet_type", "diet", "type", "veg_non_veg"],
+  veg: ["is_veg", "veg", "veg_type", "vegetarian", "is_vegetarian", "veg_nonveg", "veg_or_nonveg", "food_type", "dietary", "diet_type", "diet", "type", "veg_non_veg"],
   egg: ["contains_egg", "has_egg", "egg", "is_egg", "egg_based", "eggetarian"],
   jain: ["is_jain", "jain", "jain_friendly", "is_jain_friendly", "jain_available", "jain_option"],
   spice: ["spice_level", "spice", "spiciness", "heat", "heat_level", "spicy", "spice_index"],
@@ -232,6 +233,7 @@ export interface NormRestaurant {
   area: string | null;
   cuisines: string[];
   rating: number | null;
+  priceBand: number | null;
   description: string | null;
   lat: number | null;
   lng: number | null;
@@ -250,6 +252,7 @@ export interface NormDish {
   description: string | null;
   category: string | null;
   pricePaise: number;
+  vegType: "veg" | "egg" | "nonveg" | null;
   isVeg: boolean | null;
   isEgg: boolean | null;
   isJain: boolean | null;
@@ -292,6 +295,11 @@ export function normalizeRestaurants(rows: Raw[], used: Set<string>, sink: Issue
     const closesAt = r.get(RESTAURANT_ALIASES.closes as unknown as string[], parseTime) ?? hours?.closes ?? null;
     const rating = r.get(RESTAURANT_ALIASES.rating as unknown as string[], asNumber);
     if (rating !== undefined && (rating < 0 || rating > 5)) sink.add("warn", "RESTAURANT_RATING_RANGE", `${name}: rating ${rating} outside 0-5.`, id);
+    const rawPriceBand = r.get(RESTAURANT_ALIASES.priceBand as unknown as string[], asNumber);
+    const priceBand = rawPriceBand !== undefined ? Math.round(rawPriceBand) : undefined;
+    if (priceBand !== undefined && (priceBand < 1 || priceBand > 4)) {
+      sink.add("warn", "RESTAURANT_PRICE_BAND_RANGE", `${name}: price_band ${priceBand} outside 1-4; ignored.`, id);
+    }
     const addressish = r.get(RESTAURANT_ALIASES.area as unknown as string[], asString);
 
     out.push({
@@ -301,6 +309,7 @@ export function normalizeRestaurants(rows: Raw[], used: Set<string>, sink: Issue
       area: addressish ?? null,
       cuisines: r.get(RESTAURANT_ALIASES.cuisines as unknown as string[], parseList) ?? [],
       rating: rating ?? null,
+      priceBand: priceBand !== undefined && priceBand >= 1 && priceBand <= 4 ? priceBand : null,
       description: r.get(RESTAURANT_ALIASES.description as unknown as string[], asString) ?? null,
       lat: lat ?? null,
       lng: lng ?? null,
@@ -375,6 +384,11 @@ export function normalizeDishes(
     if (prep === undefined) sink.add("warn", "DISH_NO_PREP", `${name}: no prep time; assumed ${rest.avgPrepMinutes ?? 15} min.`, id);
     const rating = r.get(DISH_ALIASES.rating as unknown as string[], asNumber);
 
+    const isVeg = diet ? diet.isVeg : null;
+    const isEgg = eggFlag ?? (diet ? diet.isEgg : null);
+    const vegType: "veg" | "egg" | "nonveg" | null =
+      isEgg === true ? "egg" : isVeg === true ? "veg" : isVeg === false ? "nonveg" : null;
+
     out.push({
       id,
       restaurantId: rest.id,
@@ -382,8 +396,9 @@ export function normalizeDishes(
       description: r.get(DISH_ALIASES.description as unknown as string[], asString) ?? null,
       category: r.get(DISH_ALIASES.category as unknown as string[], asString) ?? null,
       pricePaise: Math.round(price * 100),
-      isVeg: diet ? diet.isVeg : null,
-      isEgg: eggFlag ?? (diet ? diet.isEgg : null),
+      vegType,
+      isVeg,
+      isEgg,
       isJain: r.get(DISH_ALIASES.jain as unknown as string[], asBool) ?? null,
       spiceLevel: r.get(DISH_ALIASES.spice as unknown as string[], parseSpice) ?? null,
       allergens: allergens ?? null,

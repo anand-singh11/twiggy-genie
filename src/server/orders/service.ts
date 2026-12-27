@@ -9,7 +9,7 @@ import { etaMinutes } from "../catalog/geo";
 import { isOpenNow } from "../catalog/hours";
 import { distanceKmTo, resolveUserLocation } from "../catalog/location";
 import { constraintsOf, loadRestaurant } from "../catalog/service";
-import { dishFacts, rupees, type DishRow, type RestaurantRow } from "../catalog/types";
+import { DISH_COLS, dishFacts, rupees, type DishRow, type RestaurantRow } from "../catalog/types";
 import { findActiveCart, loadLines, safetyError, supersedeConfirmations, type LineRow } from "../cart/service";
 import { assessSpend, evaluateDish, type ApprovalReason } from "../safety/policy";
 import { sanitizeName } from "../safety/injection";
@@ -442,7 +442,7 @@ export async function getUsuals(db: Db, userId: string, limit = 3): Promise<Usua
   if (rows.length === 0) return [];
   const profile = await getProfile(db, userId);
   const constraints = constraintsOf(profile);
-  const dishes = (await db.query<DishRow>(`select id, restaurant_id, name, description, category, price_paise, is_veg, is_egg, is_jain, spice_level, allergens, prep_minutes, rating, is_available from dishes where id = any($1::text[])`, [rows.map((r) => r.dish_id)])).rows;
+  const dishes = (await db.query<DishRow>(`select ${DISH_COLS} from dishes where id = any($1::text[])`, [rows.map((r) => r.dish_id)])).rows;
   const byId = new Map(dishes.map((d) => [d.id, d]));
   return rows
     .filter((r) => {

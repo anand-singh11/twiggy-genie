@@ -126,11 +126,11 @@ async function upsertRestaurants(q: Queryable, rows: NormRestaurant[], source: s
     "restaurants",
     [
       { name: "id" }, { name: "name" }, { name: "city" }, { name: "area" }, { name: "cuisines", cast: "text[]" },
-      { name: "rating", cast: "double precision" }, { name: "description" }, { name: "lat", cast: "double precision" },
+      { name: "rating", cast: "double precision" }, { name: "price_band", cast: "integer" }, { name: "description" }, { name: "lat", cast: "double precision" },
       { name: "lng", cast: "double precision" }, { name: "distance_km", cast: "double precision" }, { name: "is_open", cast: "boolean" },
       { name: "opens_at" }, { name: "closes_at" }, { name: "avg_prep_minutes", cast: "integer" }, { name: "source" }, { name: "raw", cast: "jsonb" },
     ],
-    rows.map((r) => [r.id, r.name, r.city, r.area, r.cuisines, r.rating, r.description, r.lat, r.lng, r.distanceKm, r.isOpen, r.opensAt, r.closesAt, r.avgPrepMinutes, source, JSON.stringify(r.raw)]),
+    rows.map((r) => [r.id, r.name, r.city, r.area, r.cuisines, r.rating, r.priceBand, r.description, r.lat, r.lng, r.distanceKm, r.isOpen, r.opensAt, r.closesAt, r.avgPrepMinutes, source, JSON.stringify(r.raw)]),
     "id",
   );
 }
@@ -141,12 +141,12 @@ async function upsertDishes(q: Queryable, rows: NormDish[]) {
     "dishes",
     [
       { name: "id" }, { name: "restaurant_id" }, { name: "name" }, { name: "description" }, { name: "category" },
-      { name: "price_paise", cast: "integer" }, { name: "is_veg", cast: "boolean" }, { name: "is_egg", cast: "boolean" },
+      { name: "price_paise", cast: "integer" }, { name: "veg_type" }, { name: "is_veg", cast: "boolean" }, { name: "is_egg", cast: "boolean" },
       { name: "is_jain", cast: "boolean" }, { name: "spice_level", cast: "integer" }, { name: "allergens", cast: "text[]" },
       { name: "prep_minutes", cast: "integer" }, { name: "rating", cast: "double precision" }, { name: "is_available", cast: "boolean" },
       { name: "raw", cast: "jsonb" },
     ],
-    rows.map((d) => [d.id, d.restaurantId, d.name, d.description, d.category, d.pricePaise, d.isVeg, d.isEgg, d.isJain, d.spiceLevel, d.allergens, d.prepMinutes, d.rating, d.isAvailable, JSON.stringify(d.raw)]),
+    rows.map((d) => [d.id, d.restaurantId, d.name, d.description, d.category, d.pricePaise, d.vegType, d.isVeg, d.isEgg, d.isJain, d.spiceLevel, d.allergens, d.prepMinutes, d.rating, d.isAvailable, JSON.stringify(d.raw)]),
     "id",
   );
 }

@@ -42,13 +42,14 @@ create table restaurants (
   city             text not null,
   area             text,
   cuisines         text[] not null default '{}',
-  rating           double precision,
+  rating           double precision check (rating is null or (rating >= 0 and rating <= 5)),
+  price_band       integer check (price_band between 1 and 4), -- dataset supplies 1..4 (v1 uses 1..3)
   description      text,
   lat              double precision,
   lng              double precision,
   distance_km      double precision,                  -- fixed distance if the dataset supplies one
   is_open          boolean,                           -- authoritative flag when provided (null = unknown)
-  opens_at         text,                              -- 'HH:MM' (IST)
+  opens_at         text,                              -- 'HH:MM' (IST), parsed from open_hours (supports overnight e.g. 18:00-02:00)
   closes_at        text,
   avg_prep_minutes integer,
   source           text not null default 'import',
@@ -56,6 +57,7 @@ create table restaurants (
   updated_at       timestamptz not null default now()
 );
 create index restaurants_city_idx on restaurants (lower(city));
+create index restaurants_city_open_idx on restaurants (lower(city), is_open);
 
 create table dishes (
   id               text primary key,
@@ -63,19 +65,21 @@ create table dishes (
   name             text not null,
   description      text,
   category         text,
-  price_paise      integer not null check (price_paise >= 0),
+  price_paise      integer not null check (price_paise >= 0), -- dataset price (rupees) stored as integer paise
+  veg_type         text check (veg_type in ('veg','egg','nonveg')), -- matches dataset veg_type; null = unknown
   is_veg           boolean,                           -- null = unknown -> fail closed for veg-type diets
   is_egg           boolean,                           -- contains egg
   is_jain          boolean,                           -- verified Jain-friendly
-  spice_level      integer check (spice_level between 0 and 10),
+  spice_level      integer check (spice_level between 0 and 10), -- v1 dataset uses 0..5
   allergens        text[],                            -- NULL = unverified, '{}' = verified none
   prep_minutes     integer not null default 15 check (prep_minutes >= 0),
-  rating           double precision,
+  rating           double precision check (rating is null or (rating >= 0 and rating <= 5)),
   is_available     boolean not null default true,
   raw              jsonb not null default '{}'::jsonb,
   updated_at       timestamptz not null default now()
 );
 create index dishes_restaurant_idx on dishes (restaurant_id);
+create index dishes_restaurant_avail_idx on dishes (restaurant_id, is_available);
 
 create table carts (
   id               text primary key,

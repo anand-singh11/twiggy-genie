@@ -5,7 +5,7 @@ Put the official files from the Round 2 brief page in this folder, e.g.
 ```
 data/incoming/restaurants.json   (or .csv)
 data/incoming/dishes.json        (or .csv, or a menu file; nested menus inside restaurants also work)
-data/incoming/sample_intents.json
+data/incoming/intents.json
 ```
 
 Then:

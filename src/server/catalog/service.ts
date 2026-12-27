@@ -46,6 +46,7 @@ export interface DishView {
   category: string | null;
   price: number;
   currency: "INR";
+  veg_type: "veg" | "egg" | "nonveg" | null;
   is_veg: boolean | null;
   is_jain: boolean | null;
   contains_egg: boolean | null;
@@ -69,6 +70,7 @@ export interface RestaurantView {
   area: string | null;
   cuisines: string[];
   rating: number | null;
+  price_band: number | null;
   description: string;
   is_open: boolean;
   distance_km: number;
@@ -89,6 +91,7 @@ export function restaurantView(r: RestaurantRow, user: UserLocation | null, at: 
     area: r.area,
     cuisines: r.cuisines,
     rating: r.rating,
+    price_band: r.price_band,
     description: desc.text,
     is_open: isOpenNow(r, at),
     distance_km: Math.round(distanceKmTo(r, user) * 10) / 10,
@@ -114,6 +117,7 @@ export function dishView(
     category: d.category,
     price: rupees(d.price_paise),
     currency: "INR",
+    veg_type: d.veg_type,
     is_veg: d.is_veg,
     is_jain: d.is_jain,
     contains_egg: d.is_egg,

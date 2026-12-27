@@ -7,6 +7,7 @@ export interface RestaurantRow {
   area: string | null;
   cuisines: string[];
   rating: number | null;
+  price_band: number | null;
   description: string | null;
   lat: number | null;
   lng: number | null;
@@ -24,6 +25,7 @@ export interface DishRow {
   description: string | null;
   category: string | null;
   price_paise: number;
+  veg_type: "veg" | "egg" | "nonveg" | null;
   is_veg: boolean | null;
   is_egg: boolean | null;
   is_jain: boolean | null;
@@ -35,9 +37,9 @@ export interface DishRow {
 }
 
 export const RESTAURANT_COLS =
-  "id, name, city, area, cuisines, rating, description, lat, lng, distance_km, is_open, opens_at, closes_at, avg_prep_minutes";
+  "id, name, city, area, cuisines, rating, price_band, description, lat, lng, distance_km, is_open, opens_at, closes_at, avg_prep_minutes";
 export const DISH_COLS =
-  "id, restaurant_id, name, description, category, price_paise, is_veg, is_egg, is_jain, spice_level, allergens, prep_minutes, rating, is_available";
+  "id, restaurant_id, name, description, category, price_paise, veg_type, is_veg, is_egg, is_jain, spice_level, allergens, prep_minutes, rating, is_available";
 
 export function dishFacts(d: DishRow): DishFacts {
   return {

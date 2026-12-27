@@ -12,7 +12,7 @@ Target: **submitted by ~9 PM IST**, leaving buffer. Then keep the live link up u
 | 0:30 | Vercel: import the repo; env vars `DATABASE_URL`, `APP_URL`, `GOOGLE_GENERATIVE_AI_API_KEY` (+ `GROQ_API_KEY`); region Mumbai | deploy |
 | 0:40 | **Verify the deployment** | `npm run smoke -- https://YOUR-APP.vercel.app` (16 checks) |
 | 0:45 | LLM check | `npm run llm:check` (fix model ids in env if a provider fails) |
-| 0:55 | Eval vs the deployment with the official intents | `npm run eval -- --base-url https://YOUR-APP.vercel.app --intents data/incoming/sample_intents.json --delay-ms 3000 --update-readme` |
+| 0:55 | Eval vs the deployment with the official intents | `npm run eval -- --base-url https://YOUR-APP.vercel.app --intents data/incoming/intents.json --delay-ms 3000 --update-readme` |
 | 1:30 | Fix what failed (each failure → `docs/EVAL_LOG.md`), redeploy, re-smoke | |
 | 2:30 | Fill the live URL in README, final push, **submit** repo + live link + 3 lines | |
 | after | Rehearse with `docs/WALKTHROUGH.md` | |

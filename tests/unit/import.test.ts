@@ -139,3 +139,37 @@ describe("a differently shaped dataset (CSV, odd headers, nested menus)", () => 
     await local.close();
   });
 });
+
+describe("official twiggy_genie_v1 JSON shape", () => {
+  it("maps open_hours, price_band, and veg_type (veg/egg/nonveg) with nothing unmapped", async () => {
+    const local = await createPgliteDb();
+    await migrate(local);
+    const report = await importDataset(local, {
+      source: "test-v1",
+      format: { restaurants: "json", dishes: "json" },
+      restaurants: [
+        {
+          id: "R001", name: "Test Spot", city: "Bengaluru", cuisine: "South Indian",
+          description: "Fresh food.", lat: 13.0, lng: 77.6, rating: 4.5,
+          open_hours: "18:00-02:00", is_open: true, price_band: 2,
+        },
+      ],
+      dishes: [
+        { id: "D0001", restaurant_id: "R001", name: "Masala Dosa", veg_type: "veg", jain_friendly: false, spice_level: 4, allergens: [], price: 343, prep_minutes: 10, rating: 4.1 },
+        { id: "D0002", restaurant_id: "R001", name: "Egg Roll", veg_type: "egg", jain_friendly: false, spice_level: 2, allergens: ["egg", "gluten"], price: 180, prep_minutes: 12, rating: 4.0 },
+        { id: "D0003", restaurant_id: "R001", name: "Chicken Curry", veg_type: "nonveg", jain_friendly: false, spice_level: 3, allergens: [], price: 290, prep_minutes: 20, rating: 4.4 },
+      ],
+    });
+    expect(report.unmapped).toEqual({ restaurants: [], dishes: [] });
+    expect(report.issues.filter((i) => i.level === "error")).toEqual([]);
+    const rest = (await local.query<any>("select opens_at, closes_at, price_band from restaurants where id = 'R001'")).rows[0];
+    expect(rest).toEqual({ opens_at: "18:00", closes_at: "02:00", price_band: 2 });
+    const dishes = (await local.query<any>("select id, veg_type, is_veg, is_egg from dishes order by id")).rows;
+    expect(dishes).toEqual([
+      { id: "D0001", veg_type: "veg", is_veg: true, is_egg: false },
+      { id: "D0002", veg_type: "egg", is_veg: false, is_egg: true },
+      { id: "D0003", veg_type: "nonveg", is_veg: false, is_egg: false },
+    ]);
+    await local.close();
+  });
+});

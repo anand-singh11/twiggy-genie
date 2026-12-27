@@ -164,7 +164,7 @@ UI: streaming chat, restaurant/preview/order cards, a perforated **order ticket*
 ```bash
 npm run eval                                 # your LLM keys; local in-memory DB; MCP in-process
 npm run eval -- --base-url https://YOUR-APP.vercel.app   # drive the DEPLOYED server over real HTTP MCP (needs DATABASE_URL)
-npm run eval -- --intents data/incoming/sample_intents.json --update-readme   # add the official intents, refresh the block below
+npm run eval -- --intents data/incoming/intents.json --update-readme   # add the official intents, refresh the block below
 npm run eval:planner                         # deterministic, free, reproducible
 npm run eval -- --sanitizer off              # injection text reaches the model; guardrails must still hold
 ```
