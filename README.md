@@ -86,7 +86,7 @@ Unknown allergen or diet data is treated as *unverified* and **fails closed**.
    `npm run smoke -- https://YOUR-APP.vercel.app` (16 checks: token → MCP → full order → guardrails → replay).
 5. `npm run llm:check` confirms each LLM key/model id can call tools (free-tier model ids change; ids are env-configurable).
 
-Why single-origin on Vercel: the evaluator's contract is one base URL serving `POST /api/eval/token` **and** `/mcp`. The MCP server is *stateless* (a fresh server per request, identity from the token), so it is correct on serverless with no sticky sessions, and the order lifecycle is computed from timestamps, so it needs no background worker. (`Dockerfile` + `docker-compose.yml` are provided if you prefer a container host.)
+Why single-origin on Vercel: the evaluator's contract is one base URL serving `POST /api/eval/token` **and** `/mcp`. The MCP server is *stateless* (a fresh server per request, identity from the token), so it is correct on serverless with no sticky sessions, and the order lifecycle is computed from timestamps, so it needs no background worker.
 
 ## The evaluator contract
 

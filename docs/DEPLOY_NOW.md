@@ -25,7 +25,7 @@ git add db src/server && git commit -m "feat: schema, catalogue import, auth, sa
 git add src/mcp src/app/mcp src/app/api && git commit -m "feat: MCP server (10 typed tools) and REST commerce API"
 git add src/agent src/components src/app && git commit -m "feat: Genie agent with approval gate, streaming UI, live tracking"
 git add tests evals scripts && git commit -m "test: security, MCP, agent suites and eval harness"
-git add README.md ARCHITECTURE.md docs Dockerfile docker-compose.yml .github data && git commit -m "docs: architecture, guardrails, deployment, eval log"
+git add README.md ARCHITECTURE.md docs .github data && git commit -m "docs: architecture, guardrails, deployment, eval log"
 git push -u origin main
 ```
 Commit as you actually go from here (eval fixes, dataset mapping, deploy tweaks) so the history shows real work. Do **not** set fake `GIT_AUTHOR_DATE`s: history is reviewed and you will be asked to explain it.
