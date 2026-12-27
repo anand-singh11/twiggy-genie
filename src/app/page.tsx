@@ -14,7 +14,9 @@ export default function Home() {
       if ((e as { status?: number }).status === 401) router.replace("/login");
     }
   }, [router]);
-  useEffect(() => void load(), [load]);
+  useEffect(() => {
+    void load();
+  }, [load]);
   if (!me) return <div className="grid h-dvh place-items-center text-muted">Warming up the kitchen…</div>;
   return <Genie me={me} reloadMe={load} />;
 }

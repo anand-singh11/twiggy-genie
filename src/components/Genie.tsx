@@ -89,7 +89,9 @@ function ChatShell({ me, reloadMe, chatId, initial, onNewChat }: { me: Me; reloa
     }
   }, [status, messages, chatId, me.user.id, refresh]);
 
-  useEffect(() => bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" }), [messages, status]);
+  useEffect(() => {
+    bottom.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [messages, status]);
 
   // resume tracking of an in-flight order after a reload
   useEffect(() => {
