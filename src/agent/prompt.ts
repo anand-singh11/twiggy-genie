@@ -37,6 +37,7 @@ export interface ContextInput {
   pending?: GenieState["pending"];
   declined?: boolean;
   usuals: Array<{ dish: string; restaurant: string; times_ordered: number }>;
+  recent: Array<{ order_id: string; status: string; restaurant: string; total: number }>;
   lastOrderId?: string;
   now: Date;
 }
@@ -54,6 +55,7 @@ export function buildContext(c: ContextInput): string {
     c.pending ? `Pending preview: ₹${c.pending.total} from ${c.pending.restaurant}, waiting for the customer's yes. If they change anything it is void and you must preview again.` : "Pending preview: none",
     c.declined ? "The customer declined the last preview: that cart is stale. For their next request use add_to_cart with replace_cart=true (no need to ask)." : "",
     c.usuals.length ? `Usual orders: ${c.usuals.map((u) => `${u.dish} from ${u.restaurant} (${u.times_ordered}×)`).join("; ")}` : "Usual orders: none yet",
+    c.recent.length ? `Recent orders (use these as preference signals, but do not assume the customer wants to repeat them): ${c.recent.map((o) => `${o.restaurant} ₹${o.total} (${o.status})`).join("; ")}` : "Recent orders: none",
     c.lastOrderId ? `Most recent order: ${c.lastOrderId}` : "",
     `Local time: ${label} (${meal})`,
   ];

@@ -159,6 +159,7 @@ function ChatShell({ me, reloadMe, chatId, initial, onNewChat }: { me: Me; reloa
         </ul>
         <nav className="ml-auto flex items-center gap-1 text-sm">
           <button onClick={() => setProfileOpen(true)} className="rounded-md px-2.5 py-1.5 hover:bg-raised">Profile</button>
+          <Link href="/orders" className="rounded-md px-2.5 py-1.5 hover:bg-raised">Orders</Link>
           <Link href="/connect" className="rounded-md px-2.5 py-1.5 hover:bg-raised">Connect MCP</Link>
           <button onClick={onNewChat} className="rounded-md px-2.5 py-1.5 hover:bg-raised">New chat</button>
           <button onClick={signOut} className="rounded-md px-2.5 py-1.5 text-muted hover:bg-raised">Sign out</button>

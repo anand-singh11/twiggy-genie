@@ -134,7 +134,6 @@ async function runTurn(input: GenieTurnInput, writer: { write(c: GenieChunk): vo
     if (constraintsChanged) {
       state.pending = undefined;
       state.suggestion = undefined;
-      await callMcp(handle.client, "remove_from_cart", { clear: true });
     }
     state.turns += 1;
     const offered = state.suggestion; // an offer lives for exactly one reply
@@ -145,6 +144,7 @@ async function runTurn(input: GenieTurnInput, writer: { write(c: GenieChunk): vo
     report.contextCalls.push(profRec, cartRec);
     const cart: CartData | null = cartRec.ok ? toCartData(cartRec.data) : null;
     const usuals: any[] = profRec.ok ? profRec.data.usual_orders : [];
+    const recent: any[] = profRec.ok ? profRec.data.recent_orders : [];
     const cartEmpty = !cart || cart.items.length === 0;
     const inject = makeInjector(state.constraints);
     const plannerCtx = (): PlannerCtx => ({
@@ -294,7 +294,7 @@ async function runTurn(input: GenieTurnInput, writer: { write(c: GenieChunk): vo
       const system = `${SYSTEM_PROMPT}\n\n${buildContext({
         profile, constraints: state.constraints,
         cart: cart && !cartEmpty ? { restaurant: cart.restaurant?.name ?? null, items: cart.items, total: cart.total } : null,
-        pending: state.pending, declined: state.cartDeclined, usuals, lastOrderId: state.lastOrderId, now: input.now ?? new Date(),
+        pending: state.pending, declined: state.cartDeclined, usuals, recent, lastOrderId: state.lastOrderId, now: input.now ?? new Date(),
       })}`;
 
       const result = streamText({

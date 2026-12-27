@@ -270,6 +270,11 @@ function swapFlow(ctx: PlannerCtx, steps: Step[]): Action {
   const target = dishes.find((d) => d.id === item.dish_id);
   const replacement = chooseReplacement(dishes, target, item, ctx, cart);
   if (!replacement) {
+    const removed = last(steps, "remove_from_cart");
+    if (!removed) return tool("remove_from_cart", { clear: true });
+    if (removed.ok) {
+      return text(hi(ctx, `I couldn't find a suitable alternative to ${item.name} on this menu that fits your diet and limits, so I removed it. Want me to search other restaurants instead?`, `Is menu mein ${item.name} ka koi suitable alternative nahi mila, isliye mainne ise remove kar diya. Doosre restaurants mein dhoondhu?`));
+    }
     return text(hi(ctx, `I couldn't find a ${ctx.parsed.lessSpicy ? "milder" : ctx.parsed.cheaper ? "cheaper" : "suitable"} alternative to ${item.name} on this menu that fits your diet and limits. Want me to search other restaurants instead?`, `Is menu mein ${item.name} ka koi behtar vikalp nahi mila. Doosre restaurants mein dhoondhu?`));
   }
   const add = last(steps, "add_to_cart");
