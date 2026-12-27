@@ -1,0 +1,19 @@
+node_modules/
+.next/
+out/
+dist/
+coverage/
+.data/
+.env
+.env.*
+!.env.example
+*.tsbuildinfo
+next-env.d.ts
+.DS_Store
+.vercel
+# Raw competition data is kept out of git until you confirm redistribution is allowed.
+# Remove the next line to commit it.
+data/incoming/*
+!data/incoming/README.md
+evals/reports/*.json
+!evals/reports/.gitkeep
